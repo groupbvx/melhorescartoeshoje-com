@@ -1,0 +1,264 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+  type?: string;
+}
+
+const {
+  title,
+  description = 'Guia completo sobre os melhores cartões de crédito e ofertas financeiras do Brasil',
+  image = '/og-image.jpg',
+  canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
+  type = 'website',
+} = Astro.props;
+
+// Configurações do projeto
+const siteName = 'Melhores Cartões Hoje';
+const siteKeywords = 'cartões de crédito, melhores cartões, ofertas, finanças, banco, crédito';
+const posthogKey = 'phc_demo_test';
+const posthogHost = 'https://us.i.posthog.com';
+const apiUrl = 'https://painel.bvx.my.srv.br';
+const newsletterEndpoint = 'https://painel.bvx.my.srv.br/api/leads';
+
+// Revive Adserver (demo - vazio)
+const reviveUrl = '';
+const reviveId = '';
+
+// Zones
+const reviveZoneHeader = 1;
+const reviveZoneSidebar = 2;
+const reviveZoneInArticle1 = 3;
+const reviveZoneInArticle2 = 4;
+const reviveZoneStickyFooter = 5;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO -->
+    <title>{title} | {siteName}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={siteKeywords} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={`${title} | ${siteName}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="pt_BR" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:title" content={`${title} | ${siteName}`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- PostHog -->
+    <script is:inline>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      posthog.init('{posthogKey}', {api_host: '{posthogHost}'})
+    </script>
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": siteName,
+      "description": description,
+      "url": Astro.site,
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": `${Astro.site}/?q={search_term_string}`,
+        "query-input": "required name=search_term_string"
+      }
+    })}>
+    </script>
+  </head>
+  <body>
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <div class="container">
+        <div class="flex items-center justify-between h-16">
+          <a href="/" class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+              </svg>
+            </div>
+            <span class="font-bold text-xl text-gray-900">{siteName}</span>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-6">
+            <a href="/" class="text-gray-600 hover:text-primary-600 transition-colors">Início</a>
+            <a href="/melhores-cartoes" class="text-gray-600 hover:text-primary-600 transition-colors">Melhores Cartões</a>
+            <a href="/comparar" class="text-gray-600 hover:text-primary-600 transition-colors">Comparar</a>
+            <a href="/dicas" class="text-gray-600 hover:text-primary-600 transition-colors">Dicas</a>
+            <a href="/sobre" class="text-gray-600 hover:text-primary-600 transition-colors">Sobre</a>
+          </nav>
+
+          <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden pb-4">
+          <nav class="flex flex-col gap-2">
+            <a href="/" class="px-4 py-2 rounded-lg hover:bg-gray-100">Início</a>
+            <a href="/melhores-cartoes" class="px-4 py-2 rounded-lg hover:bg-gray-100">Melhores Cartões</a>
+            <a href="/comparar" class="px-4 py-2 rounded-lg hover:bg-gray-100">Comparar</a>
+            <a href="/dicas" class="px-4 py-2 rounded-lg hover:bg-gray-100">Dicas</a>
+            <a href="/sobre" class="px-4 py-2 rounded-lg hover:bg-gray-100">Sobre</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="min-h-screen">
+      <slot />
+    </main>
+
+    <!-- Newsletter Section -->
+    <section class="bg-primary-600 py-12">
+      <div class="container">
+        <div class="max-w-2xl mx-auto text-center">
+          <h2 class="text-3xl font-bold text-white mb-4">
+            Receba as melhores ofertas de cartões
+          </h2>
+          <p class="text-primary-100 mb-6">
+            Cadastre-se gratuitamente e receba ofertas exclusivas diretamente no seu email
+          </p>
+          <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              name="email"
+              placeholder="Seu melhor email"
+              required
+              class="flex-1 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+            <button type="submit" class="btn bg-white text-primary-600 hover:bg-primary-50 font-semibold">
+              Cadastrar Grátis
+            </button>
+          </form>
+          <p id="newsletter-message" class="mt-3 text-sm text-primary-100 hidden"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12">
+      <div class="container">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+              </div>
+              <span class="font-bold text-xl text-white">{siteName}</span>
+            </div>
+            <p class="text-sm">
+              Seu guia completo para encontrar os melhores cartões de crédito e ofertas financeiras do Brasil.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-white mb-4">Navegação</h3>
+            <ul class="space-y-2">
+              <li><a href="/" class="hover:text-white transition-colors">Início</a></li>
+              <li><a href="/melhores-cartoes" class="hover:text-white transition-colors">Melhores Cartões</a></li>
+              <li><a href="/comparar" class="hover:text-white transition-colors">Comparar</a></li>
+              <li><a href="/dicas" class="hover:text-white transition-colors">Dicas</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-white mb-4">Categorias</h3>
+            <ul class="space-y-2">
+              <li><a href="/cartoes-com-anuidade-gratis" class="hover:text-white transition-colors">Sem Anuidade</a></li>
+              <li><a href="/cartoes-viagem" class="hover:text-white transition-colors">Viagem</a></li>
+              <li><a href="/cartoes-com-cashback" class="hover:text-white transition-colors">Cashback</a></li>
+              <li><a href="/cartoes-premium" class="hover:text-white transition-colors">Premium</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-white mb-4">Legal</h3>
+            <ul class="space-y-2">
+              <li><a href="/politica-privacidade" class="hover:text-white transition-colors">Política de Privacidade</a></li>
+              <li><a href="/termos-uso" class="hover:text-white transition-colors">Termos de Uso</a></li>
+              <li><a href="/sobre" class="hover:text-white transition-colors">Sobre Nós</a></li>
+              <li><a href="/contato" class="hover:text-white transition-colors">Contato</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+          <p>&copy; {new Date().getFullYear()} {siteName}. Todos os direitos reservados.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Newsletter Form Script -->
+    <script is:inline>
+      document.getElementById('newsletter-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const email = form.email.value;
+        const message = document.getElementById('newsletter-message');
+
+        try {
+          const response = await fetch('{newsletterEndpoint}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email, siteId: 'melhorescartoeshoje-com' }),
+          });
+
+          if (response.ok) {
+            message.textContent = 'Cadastro realizado com sucesso! Verifique seu email.';
+            message.classList.remove('text-red-300');
+            message.classList.add('text-green-300', 'block');
+            form.reset();
+
+            // PostHog event
+            if (window.posthog) {
+              posthog.capture('newsletter_subscribed', { email });
+            }
+          } else {
+            throw new Error('Erro no cadastro');
+          }
+        } catch (error) {
+          message.textContent = 'Erro ao cadastrar. Tente novamente.';
+          message.classList.remove('text-green-300');
+          message.classList.add('text-red-300', 'block');
+        }
+      });
+
+      // Mobile menu toggle
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+      });
+    </script>
+  </body>
+</html>
